@@ -1,14 +1,26 @@
-FROM node:lts-alpine
+FROM node:lts-alpine AS builder
 
-# Yarn version
-ENV YARN_VERSION 3.6
 EXPOSE 3000
 
-# Working on /app
+WORKDIR /build
+
+#COPY package.json yarn.lock .env tsconfig.json LICENSE scripts src ./
+COPY . .
+
+RUN yarn install && yarn build
+
+FROM node:lts-alpine
+
+ENV NODE_ENV production
+
 WORKDIR /app
 
-COPY package.json yarn.lock .env tsconfig.json LICENSE scripts/ src/ ./
+COPY --chown=node:node --from=builder /build/dist /app
+COPY --chown=node:node --from=builder /build/package.json /app/package.json
+COPY --chown=node:node --from=builder /build/.env /app/.env
 
 RUN yarn install
 
-CMD ["yarn" , "start"]
+USER node
+ENTRYPOINT ["/sbin/tini", "--"]
+CMD ["node", "/app/index.js"]
