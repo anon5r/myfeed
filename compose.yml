@@ -5,12 +5,12 @@ services:
       dockerfile: ./Dockerfile
     image: bsky-feed
     ports:
-      - "3033:3000"
+      - "${PORT:-13000}:3000"
     volumes:
       - ./src:/app/src
       - ./scripts:/app/scripts
-#    restart: unless-stopped
-    restart: on-failure
+    restart: unless-stopped
+    network_mode: "bridge"
 # Uncomment if you want to use a persitent sqlite database
 #    volumes:
 #      - type: bind
